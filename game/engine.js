@@ -216,23 +216,23 @@ async function aiAttack(attacker, target) {
 /* Vex's telegraphed intent: what her board will do on her next turn, computed
    from the same targeting rules her AI uses, so the player can counter it. */
 function computeIntent() {
-  if (!G || G.over) return { main: "The duel is decided.", sub: "", danger: false };
+  if (!G || G.over) return { main: "The duel is decided.", sub: "", danger: false, dmg: 0 };
   const vex = G.opp, you = G.you;
   const boardDmg = vex.field.reduce((s, m) => s + m.atk, 0);
   const nextEnergy = Math.min(MAXENERGY, vex.maxEnergy + 1);
   const big = vex.hand.filter(c => c.def.kind === "minion" && c.def.cost >= 5 && c.def.cost <= nextEnergy)
     .sort((a, b) => b.def.cost - a.def.cost)[0];
   const bigNote = big ? ` A ${big.def.cost}-cost minion is coming.` : "";
-  if (!vex.field.length) return { main: "She is building her hand.", sub: "Play your curve and pressure her life." + bigNote, danger: false };
+  if (!vex.field.length) return { main: "She is building her hand.", sub: "Play your curve and pressure her life." + bigNote, danger: false, dmg: 0 };
   const guards = guardsOf(you);
-  if (!guards.length && boardDmg >= you.life) return { main: `LETHAL next turn — her board deals ${boardDmg}!`, sub: "Clear her minions or raise a Guard, now." + bigNote, danger: true };
+  if (!guards.length && boardDmg >= you.life) return { main: `LETHAL next turn — her board deals ${boardDmg}!`, sub: "Clear her minions or raise a Guard, now." + bigNote, danger: true, dmg: boardDmg };
   if (guards.length) {
     const g = [...guards].sort((a, b) => a.hp - b.hp)[0];
-    return { main: `Her minions must strike your ${g.def.name}.`, sub: `Her board deals ${boardDmg} total. Trade up while she is stuck on the wall.` + bigNote, danger: boardDmg >= 9 };
+    return { main: `Her minions must strike your ${g.def.name}.`, sub: `Her board deals ${boardDmg} total. Trade up while she is stuck on the wall.` + bigNote, danger: boardDmg >= 9, dmg: boardDmg };
   }
   const trade = vex.field.map(a => ({ a, t: you.field.filter(t => a.atk >= t.hp && t.atk >= 3).sort((x, y) => y.atk - x.atk)[0] })).find(x => x.t);
-  if (trade) return { main: `Her ${trade.a.def.name} will trade into your ${trade.t.def.name}.`, sub: "Buff it, ward it, or strike first." + bigNote, danger: false };
-  return { main: `She'll strike your hero for ${boardDmg}.`, sub: "Race her down, or put a Guard in the way." + bigNote, danger: boardDmg >= 8 };
+  if (trade) return { main: `Her ${trade.a.def.name} will trade into your ${trade.t.def.name}.`, sub: "Buff it, ward it, or strike first." + bigNote, danger: false, dmg: boardDmg };
+  return { main: `She'll strike your hero for ${boardDmg}.`, sub: "Race her down, or put a Guard in the way." + bigNote, danger: boardDmg >= 8, dmg: boardDmg };
 }
 
 function startTurn(p) {

@@ -15,19 +15,24 @@ function centerOf(el) {
   const app = $("app"), r = el.getBoundingClientRect(), a = app.getBoundingClientRect();
   return { x: r.left - a.left + r.width / 2, y: r.top - a.top + r.height / 2 };
 }
+function floaterTop(anchorEl) {
+  const r = anchorEl.getBoundingClientRect(), a = $("app").getBoundingClientRect();
+  const top = anchorEl.classList.contains("card") ? r.top - a.top - 16 : r.top - a.top - 26;
+  return Math.max(4, Math.round(top));
+}
 function floatText(anchorEl, txt, cls) {
   if (!anchorEl) return;
-  const c = centerOf(anchorEl), r = anchorEl.getBoundingClientRect(), a = $("app").getBoundingClientRect();
+  const c = centerOf(anchorEl);
   const f = document.createElement("div"); f.className = "floater " + (cls || ""); f.textContent = txt;
-  f.style.left = (c.x - 20) + "px"; f.style.top = (anchorEl.classList.contains("card") ? r.top - a.top + 2 : Math.max(2, r.top - a.top - 14)) + "px";
+  f.style.left = Math.round(c.x) + "px"; f.style.top = floaterTop(anchorEl) + "px";
   $("app").appendChild(f);
   setTimeout(() => f.remove(), 1100);
 }
 function floatTextStatic(anchorEl, txt, cls) {
   if (!anchorEl) return;
-  const c = centerOf(anchorEl), r = anchorEl.getBoundingClientRect(), a = $("app").getBoundingClientRect();
+  const c = centerOf(anchorEl);
   const f = document.createElement("div"); f.className = "floater " + (cls || ""); f.textContent = txt;
-  f.style.left = (c.x - 20) + "px"; f.style.top = (anchorEl.classList.contains("card") ? r.top - a.top + 2 : Math.max(2, r.top - a.top - 14)) + "px";
+  f.style.left = Math.round(c.x + 18) + "px"; f.style.top = floaterTop(anchorEl) + "px";
   f.style.animation = "none"; f.style.opacity = "1";
   $("app").appendChild(f);
 }
@@ -160,6 +165,7 @@ function render() {
   $("portrait-opp").classList.toggle("targetable", isHeroTargetable());
 
   const intent = computeIntent();
+  $("intent-dmg").innerHTML = `${intent.dmg || 0}<small>BOARD DMG</small>`;
   $("intent-main").textContent = intent.main;
   $("intent-sub").textContent = intent.sub;
   $("intent-panel").classList.toggle("danger", !!intent.danger);
@@ -202,6 +208,13 @@ function showEndScreen(won) {
   const t = $("end-title"); t.textContent = won ? "VICTORY!" : "DEFEAT"; t.className = "end-title " + (won ? "win" : "lose");
   $("end-sub").textContent = won ? "Captain Vex strikes her colors. The harbor lights burn on."
     : "The lanterns gutter out… but the tide always returns. Duel again?";
+  $("end-score").innerHTML = `FINAL — YOU <b>${Math.max(0, G.you.life)}</b> · VEX <b>${Math.max(0, G.opp.life)}</b>`;
+  const ec = $("end-cards"); ec.innerHTML = "";
+  (won ? [["levi", -5], ["rider", 0], ["golem", 5]] : [["warden", -5], ["hound", 0], ["brute", 5]]).forEach(([id, tilt]) => {
+    const d = document.createElement("div"); d.className = `card r-${BY_ID[id].rarity}`;
+    d.style.setProperty("--tilt", tilt + "deg");
+    d.innerHTML = cardHTML({ def: BY_ID[id] }); ec.appendChild(d);
+  });
   $("st-turns").textContent = G.turn; $("st-dmg").textContent = G.stats.dmg;
   $("st-cards").textContent = G.stats.cards; $("st-life").textContent = Math.max(0, G.you.life);
   $("end-streak").textContent = won

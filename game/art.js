@@ -51,7 +51,12 @@ const CARD_ART = {
 
 function cardArtSVG(def) {
   const scene = CARD_ART[def.id] || CARD_ART.sprite;
-  return `<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scene()}</svg>`;
+  const wash = `<rect width="100" height="70" fill="rgba(255,255,255,.10)"/>
+    <circle cx="50" cy="34" r="26" fill="rgba(255,246,216,.30)"/>
+    <circle cx="50" cy="34" r="17" fill="rgba(255,255,255,.16)"/>
+    <path d="M0 52 Q 25 44 50 50 T 100 48 V70 H0 Z" fill="rgba(255,255,255,.10)"/>`;
+  const sheen = `<path d="M0 0 H100 L58 70 H0 Z" fill="rgba(255,255,255,.07)"/>`;
+  return `<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wash}${scene()}${sheen}</svg>`;
 }
 
 function portraitSVG(who) {
@@ -75,14 +80,23 @@ function portraitSVG(who) {
 }
 
 function backdropSVG() {
+  const windows = [];
+  let wx = 60;
+  for (let i = 0; i < 26; i++) { wx += 44 + (i * 37) % 30; windows.push(`<rect x="${wx}" y="${676 + (i * 13) % 18}" width="5" height="7" fill="#ffd76a" opacity="${.45 + (i % 4) * .14}"/>`); }
   return `<svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <circle cx="36" cy="44" r="24" fill="#fff2c4" opacity=".9"/><circle cx="36" cy="44" r="44" fill="#fff2c4" opacity=".13"/>
+    <circle cx="108" cy="86" r="52" fill="#fff2c4" opacity=".14"/><circle cx="108" cy="86" r="30" fill="#fff6d8"/>
+    <circle cx="122" cy="78" r="26" fill="#0b1d3d"/>
+    <path d="M1180 60 l4 9 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1 Z" fill="#fff" opacity=".85"/>
+    <path d="M1040 150 l7 14 14 2 -10 10 2 14 -13 -7 -13 7 2 -14 -10 -10 14 -2 Z" fill="#fff" opacity=".8"/>
+    <path d="M240 130 l5 10 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 Z" fill="#fff" opacity=".7"/>
+    <path d="M900 90 q60 26 128 10" stroke="rgba(255,255,255,.5)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M0 668 L90 668 L90 640 L150 640 L150 668 L300 668 L300 628 L360 628 L360 668 L520 668 L520 648 L580 648 L580 668 L760 668 L760 634 L820 634 L820 668 L980 668 L980 644 L1040 644 L1040 668 L1190 668 L1190 638 L1280 638 L1280 800 L0 800 Z" fill="rgba(5,13,32,.82)"/>
+    ${windows.join("")}
     <path d="M0 700 Q 200 668 420 692 T 840 688 T 1280 696 V800 H0 Z" fill="rgba(6,16,38,.75)"/>
     <path d="M0 724 Q 220 700 460 720 T 900 716 T 1280 722" stroke="rgba(140,210,255,.28)" stroke-width="3" fill="none"/>
     <path d="M0 752 Q 260 730 520 748 T 1040 744 T 1280 750" stroke="rgba(140,210,255,.16)" stroke-width="3" fill="none"/>
     <g fill="rgba(8,20,44,.9)"><path d="M40 700 L300 700 L268 722 L70 722 Z"/><path d="M980 700 L1240 700 L1210 722 L1010 722 Z"/><rect x="120" y="662" width="8" height="42"/><rect x="1152" y="662" width="8" height="42"/></g>
-    <g><circle cx="124" cy="654" r="6" fill="#ffd76a"/><circle cx="124" cy="654" r="14" fill="#ffd76a" opacity=".2"/><circle cx="1156" cy="654" r="6" fill="#ffd76a"/><circle cx="1156" cy="654" r="14" fill="#ffd76a" opacity=".2"/></g>
-    <path d="M1080 150 l7 14 14 2 -10 10 2 14 -13 -7 -13 7 2 -14 -10 -10 14 -2 Z" fill="#fff" opacity=".8"/>
-    <path d="M150 110 l5 10 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 Z" fill="#fff" opacity=".7"/>
+    <g><circle cx="124" cy="654" r="6" fill="#ffd76a"/><circle cx="124" cy="654" r="15" fill="#ffd76a" opacity=".22"/><circle cx="1156" cy="654" r="6" fill="#ffd76a"/><circle cx="1156" cy="654" r="15" fill="#ffd76a" opacity=".22"/><circle cx="640" cy="690" r="5" fill="#ffd76a" opacity=".9"/><circle cx="640" cy="690" r="12" fill="#ffd76a" opacity=".18"/></g>
+    <g fill="#bfe9ff" opacity=".55"><circle cx="200" cy="736" r="2"/><circle cx="430" cy="744" r="2"/><circle cx="700" cy="738" r="2"/><circle cx="950" cy="746" r="2"/><circle cx="1150" cy="734" r="2"/></g>
   </svg>`;
 }
