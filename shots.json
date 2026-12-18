@@ -1,6 +1,1 @@
-[
-  { "name": "1-title.jpg", "query": "?shot=title&seed=starharbor-1" },
-  { "name": "2-battle.jpg", "query": "?shot=battle&seed=starharbor-1" },
-  { "name": "3-victory.jpg", "query": "?shot=victory&seed=starharbor-1" },
-  { "name": "4-defeat.jpg", "query": "?shot=defeat&seed=starharbor-1" }
-]
+[{"name":"1-battle.jpg","query":"?shot=battle&seed=starharbor-1"},{"name":"2-title.jpg","query":"?shot=title&seed=starharbor-1"},{"name":"3-victory.jpg","query":"?shot=victory&seed=starharbor-1"},{"name":"4-defeat.jpg","query":"?shot=defeat&seed=starharbor-1"}]

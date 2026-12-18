@@ -100,8 +100,12 @@ try {
   // battle shot sanity: values visible in DOM
   await nav(BASE + '/?shot=battle&seed=starharbor-1');
   const dom = await ev(`({ hand: document.querySelectorAll('#hand .card').length, youField: document.querySelectorAll('#field-you .card').length, oppField: document.querySelectorAll('#field-opp .card').length, backs: document.querySelectorAll('.cardback').length, lifeYou: document.getElementById('lifenum-you').textContent, lifeOpp: document.getElementById('lifenum-opp').textContent, atk: document.querySelector('#field-you .badge.atk')?.textContent })`);
-  check('battle scene: hand+fields+backs rendered', dom.hand === 5 && dom.youField === 3 && dom.oppField === 3 && dom.backs === 3, JSON.stringify(dom));
-  check('battle scene: life totals visible', dom.lifeYou.includes('24') && dom.lifeOpp.includes('19'), JSON.stringify(dom));
+  check('battle scene: hand+fields+backs rendered', dom.hand === 5 && dom.youField === 4 && dom.oppField === 4 && dom.backs === 4, JSON.stringify(dom));
+  check('battle scene: life totals visible', dom.lifeYou.includes('22') && dom.lifeOpp.includes('17'), JSON.stringify(dom));
+  const staged = await state();
+  check('battle scene: lancer armed, intent shown', staged.armed === true && staged.intent.length > 8, JSON.stringify(staged).slice(0, 200));
+  const arrow = await ev(`document.getElementById('arrow-layer').innerHTML.length`);
+  check('battle scene: targeting arrow drawn', arrow > 50, `arrow svg ${arrow} chars`);
 
   // 2) full duel with real clicks, greedy autoplayer
   await nav(BASE + '/?seed=selftest-duel');
@@ -110,7 +114,7 @@ try {
   let st = await state();
   check('duel started', st.phase === 'you' && st.you.hand.length >= 4, JSON.stringify(st).slice(0, 160));
 
-  let turns = 0, plays = 0, attacks = 0;
+  let turns = 0, plays = 0, attacks = 0, powers = 0;
   while (turns < 40) {
     st = await state();
     if (st.over) break;
@@ -136,6 +140,16 @@ try {
       else break; // could not play (e.g. field full / no target) — stop trying this turn
       await sleep(150);
     }
+    // hero power: Lantern Flare a targetable minion when ready
+    st = await state();
+    if (!st.over && st.phase === 'you' && st.you.powerReady) {
+      await clickSel('#btn-power');
+      st = await state();
+      if (st.pendingPower) {
+        const t = await ev(`(()=>{ const t=document.querySelector('#field-opp .card.targetable'); if(t) return '#field-opp .card.targetable'; const o=document.querySelector('#field-you .card.targetable'); return o ? '#field-you .card.targetable' : null; })()`);
+        if (t) { await clickSel(t); powers++; }
+      }
+    }
     // attack with every ready minion: arm it, then click a target (guard first via .targetable, else hero)
     for (let k = 0; k < 6; k++) {
       st = await state(); if (st.over || st.phase !== 'you') break;
@@ -147,7 +161,7 @@ try {
       const t = await ev(`(()=>{ const t=document.querySelector('#field-opp .card.targetable'); return t ? '#field-opp .card.targetable' : '#portrait-opp'; })()`);
       await clickSel(t);
       attacks++;
-      await sleep(200);
+      await sleep(420);
     }
     st = await state(); if (st.over) break;
     await clickSel('#btn-end');
@@ -159,6 +173,7 @@ try {
   check('duel reached an ending', st.over === true, `turns=${st.turn} you=${st.you.life} opp=${st.opp.life} plays=${plays} attacks=${attacks}`);
   check('cards were played', plays >= 3, `plays=${plays}`);
   check('attacks happened', attacks >= 1, `attacks=${attacks}`);
+  check('hero power used', powers >= 1, `powers=${powers}`);
   const endVisible = await ev(`document.getElementById('screen-end').style.display === 'flex' && document.getElementById('end-title').textContent.length > 3`);
   check('end screen shown', endVisible === true, await ev(`document.getElementById('end-title').textContent`));
   const endBytes = await shot('../proof-end.jpg').catch(() => 0);
